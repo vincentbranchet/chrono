@@ -1,0 +1,3 @@
+# Fichiers exécutés sur le Raspberry (Linux) : fins de ligne LF même si le dépôt est extrait sous Windows.
+* text=auto eol=lf
+*.png binary
