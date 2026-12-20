@@ -27,7 +27,7 @@ durée, sans couper la musique qui joue sur le téléphone.
 - Serveur applicatif et base de données côté serveur : toutes les données restent sur le téléphone.
 - Chronomètre (temps qui monte), historique des séances, statistiques.
 - Voix de synthèse ou enregistrée, vibrations.
-- Fonctionnement quand l'application est en arrière-plan ou l'écran verrouillé (voir 6.4).
+- Fonctionnement quand l'application est en arrière-plan ou l'écran verrouillé (voir 6.5).
 
 ## 3. Appareils visés
 
@@ -47,6 +47,7 @@ saisir des séries et pour le développement).
   utilisée est pré-remplie.
 - **Liste des séries enregistrées**, avec pour chacune son nom, sa durée totale et le nombre d'étapes.
   Un appui sur une série la lance directement, et un bouton secondaire ouvre l'éditeur.
+- Bouton **« Nouvelle série »**, qui ouvre l'éditeur sur une série vide.
 - Accès aux **Réglages**.
 
 ### 4.2 Séries
@@ -66,6 +67,17 @@ Exemple : préparation 10 s, « Échauffement » 5 min, bloc × 8 [« Travail »
 
 L'éditeur permet d'ajouter, supprimer, réordonner et modifier les éléments, et affiche la durée totale
 (hors étapes en attente). Une série peut être dupliquée. La suppression demande une confirmation.
+
+**Enregistrer est toujours une action volontaire.** Rien n'est enregistré automatiquement :
+
+- Une série créée dans l'éditeur n'existe qu'en mémoire tant que l'utilisateur n'a pas appuyé sur
+  « Enregistrer ». Il peut la lancer sans l'enregistrer.
+- Les modifications d'une série enregistrée ne sont appliquées qu'à l'appui sur « Enregistrer ».
+  L'éditeur peut lancer la version modifiée sans l'enregistrer.
+- Quitter l'éditeur avec des changements non enregistrés demande une confirmation (« Abandonner les
+  modifications ? »).
+- Un brouillon non enregistré est perdu si l'application est fermée.
+- Dupliquer une série ouvre la copie dans l'éditeur, sans l'enregistrer.
 
 ### 4.3 Exécution
 
@@ -94,7 +106,8 @@ L'écran d'exécution est le même pour le minuteur simple (une seule étape) et
 
 - Les étapes s'enchaînent automatiquement, et la préparation précède la première.
 - À la fin de la série, un écran « Terminé » affiche la durée totale écoulée, avec les boutons
-  « Relancer » et « Accueil ».
+  « Relancer » et « Accueil ». Si la série lancée n'était pas enregistrée, un bouton « Retour à
+  l'éditeur » permet de l'enregistrer.
 
 ### 4.4 Signaux sonores
 
@@ -141,7 +154,14 @@ l'utilisateur.
 Celle du frontend de Bibli : **Svelte 5 + Vite + vite-plugin-pwa**, tests **vitest**, Node 22.
 Pas de backend.
 
-### 6.2 Précision du temps
+### 6.2 Conventions de code
+
+Tout ce qui est dans le code est **en anglais** : noms de fichiers et de dossiers, variables,
+fonctions, composants, classes CSS, clés de stockage et du fichier d'export, commentaires, messages
+de commit. Seul ce que voit l'utilisateur est en français : textes de l'interface, et messages
+affichés par les scripts de déploiement.
+
+### 6.3 Précision du temps
 
 - Le temps restant est calculé à partir de l'horloge (`performance.now()`), jamais en décrémentant
   un compteur à chaque tic : aucune dérive, même si l'affichage saute des images.
@@ -149,7 +169,7 @@ Pas de backend.
   tomber à l'instant exact, indépendamment du rafraîchissement de l'écran.
 - La pause fige le temps restant, et la reprise reprogramme les sons.
 
-### 6.3 Son sans couper la musique
+### 6.4 Son sans couper la musique
 
 - Web Audio uniquement (pas d'élément `<audio>`, qui prend la main sur la lecture des médias).
 - iPhone : `navigator.audioSession.type = 'ambient'` (Safari 17+), qui mélange les sons à la musique
@@ -161,7 +181,7 @@ Pas de backend.
 - Pas de session média (`MediaSession`) : Chrono ne doit pas apparaître comme lecteur dans le centre
   de contrôle.
 
-### 6.4 Limite : arrière-plan
+### 6.5 Limite : arrière-plan
 
 Si l'utilisateur quitte Chrono (pour changer de morceau dans l'app de musique, par exemple), le
 navigateur suspend l'application : les sons ne sont plus garantis. Au retour, le temps affiché est
@@ -169,7 +189,7 @@ juste (calculé sur l'horloge), et une étape terminée entre-temps est rattrap�
 Pour changer de musique, il faut passer par le centre de contrôle ou l'écran verrouillé, sans quitter
 Chrono. Pas de maintien en vie par une vidéo cachée, qui couperait la musique.
 
-### 6.5 PWA et hors-ligne
+### 6.6 PWA et hors-ligne
 
 - Manifeste : nom « Chrono », `display: standalone`, orientation libre, icônes 192 / 512 / maskable
   et icône Apple.
@@ -177,9 +197,9 @@ Chrono. Pas de maintien en vie par une vidéo cachée, qui couperait la musique.
   fonctionne sans réseau.
 - Mise à jour automatique (`autoUpdate`) au prochain lancement sur le Wi-Fi de la maison. Elle n'est
   jamais appliquée pendant une exécution.
-- HTTPS obligatoire (service worker, Wake Lock) : il est fourni par le socle (6.6).
+- HTTPS obligatoire (service worker, Wake Lock) : il est fourni par le socle (6.7).
 
-### 6.6 Hébergement sur le Raspberry
+### 6.7 Hébergement sur le Raspberry
 
 On réutilise le **socle** de Bibli : Caddy, son autorité de certification locale (le certificat est
 déjà installé sur les appareils), le réseau Docker `socle`, Avahi et les journaux plafonnés.
@@ -215,7 +235,7 @@ Chrono fournit alors `deploy/chrono.caddy` (blocs `chrono.local` et `home.local:
 ~/www/releases/sha-xxxxxxx/              une version par dossier, les 5 dernières sont conservées
 ```
 
-### 6.7 Intégration continue et déploiement
+### 6.8 Intégration continue et déploiement
 
 Même principe que Bibli : le Raspberry ne reçoit ni le code source ni de quoi le compiler, et le
 déploiement reste manuel, lancé depuis le PC.
@@ -227,10 +247,10 @@ déploiement reste manuel, lancé depuis le PC.
   `chrono-sha-xxxxxxx.tar.gz` comme **release GitHub** étiquetée `sha-xxxxxxx`. Les 10 releases les
   plus récentes sont conservées.
 - **`deploy/deploy.ps1`** (sur le modèle de Bibli) : vérifie que `HEAD` est `origin/main`, puis
-  demande au Raspberry d'exécuter `mettre-a-jour.sh sha-xxxxxxx`. Avec `-Configuration`, il copie aussi
+  demande au Raspberry d'exécuter `update.sh sha-xxxxxxx`. Avec `-Config`, il copie aussi
   `chrono.caddy` et `chrono-alias.service`, puis recharge Caddy. Avec `-Version`, il revient à une
-  version précédente. Compte SSH : `CHRONO_SSH_USER`, sinon `BIBLI_SSH_USER`.
-- **`deploy/mettre-a-jour.sh`** (sur le Raspberry) : télécharge l'archive de la release (publique,
+  version précédente. `-User` précise le compte SSH. Compte SSH : `CHRONO_SSH_USER`, sinon `BIBLI_SSH_USER`.
+- **`deploy/update.sh`** (sur le Raspberry) : télécharge l'archive de la release (publique,
   sans jeton), l'extrait dans `~/www/releases/sha-xxxxxxx`, remplace le lien `~/www/chrono` (de façon
   atomique), vérifie que `https://chrono.local` répond, puis supprime les versions au-delà des 5 plus
   récentes. Si le téléchargement échoue, rien ne change.
@@ -242,6 +262,7 @@ déploiement reste manuel, lancé depuis le PC.
 - Déroulé d'une série, blocs dépliés compris : ordre des étapes, répétitions, durée totale.
 - Moteur de temps : temps restant, pause / reprise, instants des bips (3, 2, 1 et fin), étape de moins
   de 3 s, rattrapage après une suspension.
+- Éditeur : un brouillon n'est jamais écrit dans le stockage sans enregistrement explicite.
 - Stockage : migration de format, export / import (fichier valide, invalide, noms en double).
 
 **Recette manuelle, sur iPhone et sur Android, app installée**
@@ -271,6 +292,8 @@ déploiement reste manuel, lancé depuis le PC.
 | C10 | Fichiers statiques servis par le Caddy du socle, sans conteneur propre. |
 | C11 | Socle ouvert aux autres applications : une configuration par application dans `~/socle/sites/*.caddy`, modification unique dans le dépôt bibli. |
 | C12 | Dépôt public. Versions publiées en releases GitHub, déployées par `deploy.ps1`. |
+| C13 | Enregistrer une série est toujours une action volontaire : aucun enregistrement automatique. |
+| C14 | Code entièrement en anglais. Interface et messages des scripts en français. |
 
 ## 9. Points ouverts
 
