@@ -81,8 +81,11 @@ try {
         Invoke-Native scp @('deploy/chrono-alias.service', "${target}:chrono/")
         Invoke-Native scp @('deploy/chrono.caddy', "${target}:socle/sites/")
         # The socle must import ~/socle/sites and mount ~/www (README, "Prérequis").
-        $check = 'docker exec caddy test -d /etc/caddy/sites -a -d /srv/www || { echo "Le socle ne charge pas encore ~/socle/sites ni ~/www : mettre à jour le socle depuis le dépôt bibli (README de Chrono, Prérequis)." >&2; exit 1; }'
-        Invoke-Native ssh @($target, $check)
+        # Checked by exit code: Windows PowerShell drops nested double quotes passed to ssh.
+        & ssh $target 'docker exec caddy test -d /etc/caddy/sites -a -d /srv/www'
+        if ($LASTEXITCODE -ne 0) {
+            throw "Le socle ne charge pas encore ~/socle/sites ni ~/www : mettre à jour le socle depuis le dépôt bibli (README de Chrono, Prérequis)."
+        }
         Invoke-Native ssh @($target, 'docker exec caddy caddy reload --config /etc/caddy/Caddyfile')
     }
 
