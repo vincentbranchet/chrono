@@ -1,0 +1,16 @@
+# Publishes the name "chrono.local" on the local network (mDNS), in addition to "home.local".
+# Installation: see README, "Installation", step 3.
+[Unit]
+Description=mDNS name chrono.local for Chrono
+Requires=avahi-daemon.service
+After=avahi-daemon.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/bin/sh -c 'exec /usr/bin/avahi-publish -a -R chrono.local "$(hostname -I | cut -d" " -f1)"'
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,18 @@
+# Chrono: static PWA served by the socle Caddy (no container of its own).
+# Copied to ~/socle/sites/chrono.caddy by deploy.ps1 -Config, imported by the socle Caddyfile.
+# ~/www is mounted at /srv/www; ~/www/chrono links to the version in service.
+
+chrono.local, home.local:8444 {
+	root * /srv/www/chrono
+	encode zstd gzip
+
+	# Fingerprinted build files never change for a given name.
+	@fingerprinted path /assets/*
+	header @fingerprinted Cache-Control "public, max-age=31536000, immutable"
+	# Everything else (index.html, sw.js, manifest, icons) is revalidated on each load.
+	@revalidated not path /assets/*
+	header @revalidated Cache-Control "no-cache"
+
+	try_files {path} /index.html
+	file_server
+}

@@ -231,8 +231,9 @@ Chrono fournit alors `deploy/chrono.caddy` (blocs `chrono.local` et `home.local:
 
 ```
 ~/socle/sites/chrono.caddy
-~/www/chrono -> releases/sha-xxxxxxx     lien symbolique relatif vers la version en service
-~/www/releases/sha-xxxxxxx/              une version par dossier, les 5 dernières sont conservées
+~/chrono/update.sh, chrono-alias.service   script de mise à jour, service de l'alias mDNS
+~/www/chrono -> chrono-releases/sha-xxxxxxx   lien symbolique relatif vers la version en service
+~/www/chrono-releases/sha-xxxxxxx/         une version par dossier, les 5 dernières sont conservées
 ```
 
 ### 6.8 Intégration continue et déploiement
@@ -251,7 +252,7 @@ déploiement reste manuel, lancé depuis le PC.
   `chrono.caddy` et `chrono-alias.service`, puis recharge Caddy. Avec `-Version`, il revient à une
   version précédente. `-User` précise le compte SSH. Compte SSH : `CHRONO_SSH_USER`, sinon `BIBLI_SSH_USER`.
 - **`deploy/update.sh`** (sur le Raspberry) : télécharge l'archive de la release (publique,
-  sans jeton), l'extrait dans `~/www/releases/sha-xxxxxxx`, remplace le lien `~/www/chrono` (de façon
+  sans jeton), l'extrait dans `~/www/chrono-releases/sha-xxxxxxx`, remplace le lien `~/www/chrono` (de façon
   atomique), vérifie que `https://chrono.local` répond, puis supprime les versions au-delà des 5 plus
   récentes. Si le téléchargement échoue, rien ne change.
 

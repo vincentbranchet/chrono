@@ -1,0 +1,71 @@
+# Continuous integration: tests, build, then the site is published as a GitHub release
+# (chrono-sha-xxxxxxx.tar.gz). Deployment stays manual (deploy/deploy.ps1), see README.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Two close pushes: the second waits for the first instead of cancelling it.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Tests
+        run: npm test
+
+      - name: Short commit
+        id: rev
+        run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        env:
+          CHRONO_REVISION: ${{ steps.rev.outputs.short }}
+        run: |
+          npm run build
+          # Read by update.sh to check the version in service.
+          echo "sha-${CHRONO_REVISION}" > dist/version.txt
+          tar -czf "chrono-sha-${CHRONO_REVISION}.tar.gz" -C dist .
+
+      - name: Publish the release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: sha-${{ steps.rev.outputs.short }}
+        run: |
+          file="chrono-${TAG}.tar.gz"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$file" --clobber
+          else
+            gh release create "$TAG" "$file" --target "$GITHUB_SHA" --title "$TAG" \
+              --notes "$(git log -1 --format=%s)"
+          fi
+
+      # Keeps the 10 most recent versions (rollback possible, limited clutter).
+      - name: Remove old releases
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 200 --json tagName,createdAt \
+            --jq 'sort_by(.createdAt) | reverse | .[10:] | .[].tagName' |
+            xargs -r -n 1 gh release delete --yes --cleanup-tag
