@@ -1,8 +1,9 @@
 // Series data model.
 //
-// A series:   { id, name, prepSeconds, color, items: Item[] }   color: an id of SERIES_COLORS
+// A series:   { id, name, prepSeconds, items: Item[] }
 // An item is either
-//   a step:   { id, type: 'step', name, seconds }    seconds === null means "wait for a tap"
+//   a step:   { id, type: 'step', name, seconds, color }    seconds === null means "wait for a tap";
+//             color is an id of STEP_COLORS
 //   a block:  { id, type: 'block', repeat, steps: Step[] }   (blocks do not nest)
 
 import { MAX_STEP_SECONDS } from './duration.js';
@@ -12,9 +13,9 @@ export const MIN_REPEAT = 2;
 export const MAX_REPEAT = 99;
 export const MAX_NAME_LENGTH = 60;
 
-// Colour of the digits during the series' steps. The values live in app.css (--series-<id>);
+// Colour of the digits while a step runs. The values live in app.css (--step-<id>);
 // each one stays clearly distinct from the preparation blue and the last-seconds red.
-export const SERIES_COLORS = Object.freeze([
+export const STEP_COLORS = Object.freeze([
   { id: 'white', label: 'Blanc' },
   { id: 'green', label: 'Vert' },
   { id: 'lime', label: 'Citron vert' },
@@ -29,16 +30,16 @@ export function newId() {
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
-export function createStep(name = '', seconds = 30) {
-  return { id: newId(), type: 'step', name, seconds };
+export function createStep(name = '', seconds = 30, color = DEFAULT_COLOR) {
+  return { id: newId(), type: 'step', name, seconds, color };
 }
 
 export function createBlock(repeat = 4, steps = [createStep('Travail', 30), createStep('Repos', 10)]) {
   return { id: newId(), type: 'block', repeat, steps };
 }
 
-export function createSeries({ name = '', prepSeconds = 10, color = DEFAULT_COLOR, items = [] } = {}) {
-  return { id: newId(), name, prepSeconds, color, items };
+export function createSeries({ name = '', prepSeconds = 10, items = [] } = {}) {
+  return { id: newId(), name, prepSeconds, items };
 }
 
 /** Deep copy. With freshIds, every id is regenerated (used to duplicate a series). */
@@ -62,13 +63,14 @@ export function sameSeries(a, b) {
 
 /**
  * Flattens a series into the ordered list of segments the engine runs.
- * Each segment: { kind: 'prep' | 'step', name, durationMs (null = wait), round, rounds }
+ * Each segment: { kind: 'prep' | 'step', name, durationMs (null = wait), color, round, rounds }
+ * color is the step's colour id, null for the preparation.
  * round/rounds are set for steps inside a block (1-based), null otherwise.
  */
 export function expandSeries(series) {
   const segments = [];
   if (series.prepSeconds > 0) {
-    segments.push({ kind: 'prep', name: 'Préparation', durationMs: series.prepSeconds * 1000, round: null, rounds: null });
+    segments.push({ kind: 'prep', name: 'Préparation', durationMs: series.prepSeconds * 1000, color: null, round: null, rounds: null });
   }
   for (const item of series.items) {
     if (item.type === 'block') {
@@ -87,6 +89,7 @@ function stepSegment(step, round, rounds) {
     kind: 'step',
     name: step.name,
     durationMs: step.seconds === null ? null : step.seconds * 1000,
+    color: step.color,
     round,
     rounds,
   };
@@ -136,14 +139,13 @@ export function normalizeSeries(raw) {
     id: cleanId(raw.id),
     name: cleanName(raw.name),
     prepSeconds: clampInt(raw.prepSeconds ?? 0, 0, MAX_PREP_SECONDS, 'préparation'),
-    color: cleanColor(raw.color),
     items,
   };
 }
 
 /** Missing or unknown colours (older data, hand-edited files) fall back to the default. */
 function cleanColor(color) {
-  return SERIES_COLORS.some((c) => c.id === color) ? color : DEFAULT_COLOR;
+  return STEP_COLORS.some((c) => c.id === color) ? color : DEFAULT_COLOR;
 }
 
 function normalizeStep(step) {
@@ -155,6 +157,7 @@ function normalizeStep(step) {
     type: 'step',
     name: cleanName(step.name),
     seconds: step.seconds === null ? null : clampInt(step.seconds, 1, MAX_STEP_SECONDS, 'durée'),
+    color: cleanColor(step.color),
   };
 }
 

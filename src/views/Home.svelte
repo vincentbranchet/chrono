@@ -37,9 +37,7 @@
       {#each app.series as series (series.id)}
         <li>
           <button class="launch" onclick={() => app.startSeries(series)}>
-            <span class="name">
-              <span class="dot" style:background="var(--series-{series.color})" aria-hidden="true"></span>{series.name}
-            </span>
+            <span class="name">{series.name}</span>
             <span class="muted">{formatDuration(totalSeconds(series))} · {stepsLabel(series)}</span>
           </button>
           <button class="edit" onclick={() => app.openSeries(series.id)}>Modifier</button>
@@ -68,7 +66,6 @@
     background: var(--surface);
   }
   .launch .name { font-size: 1.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-  .dot { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; margin-right: 0.5em; vertical-align: 0.05em; }
   .launch .muted { font-weight: 400; font-size: 0.9rem; }
   .edit { background: var(--surface); font-weight: 500; }
   .new { width: 100%; }

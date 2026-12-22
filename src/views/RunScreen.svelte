@@ -29,6 +29,7 @@
       status: run.status,
       kind: current?.kind,
       name: current?.kind === 'prep' ? 'Préparation' : current?.name || (session.series.items.length === 1 ? '' : 'Étape'),
+      color: current?.color,
       remaining,
       text: remaining === null ? '' : formatRemaining(remaining),
       last: run.status === 'running' && remaining !== null && remaining <= 3000,
@@ -140,7 +141,7 @@
 {:else}
   <main
     class={['run', view.status, { prep: view.kind === 'prep', last: view.last }]}
-    style:--series-color="var(--series-{session.series.color})"
+    style:--step-color={view.color ? `var(--step-${view.color})` : null}
   >
     <div class="progress" style:transform="scaleX({view.progress})"></div>
 
@@ -187,7 +188,7 @@
 
 <style>
   .run {
-    --state: var(--series-color, var(--text));
+    --state: var(--step-color, var(--text));
     position: fixed;
     inset: 0;
     display: grid;

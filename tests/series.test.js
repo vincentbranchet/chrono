@@ -7,7 +7,7 @@ import {
   DEFAULT_COLOR,
   expandSeries,
   normalizeSeries,
-  SERIES_COLORS,
+  STEP_COLORS,
   stepCount,
   totalSeconds,
 } from '../src/lib/series.js';
@@ -40,6 +40,14 @@ describe('expandSeries', () => {
     expect(segments[4]).toMatchObject({ name: 'Travail', round: 2, rounds: 3, durationMs: 30000 });
     expect(segments[1].round).toBeNull();
     expect(segments.at(-1).durationMs).toBeNull();
+  });
+
+  it('gives each step segment its own colour, none to the preparation', () => {
+    const series = sample();
+    series.items[1].steps[0].color = 'green';
+    series.items[1].steps[1].color = 'pink';
+    const colors = expandSeries(series).map((s) => s.color);
+    expect(colors).toEqual([null, 'white', 'green', 'pink', 'green', 'pink', 'green', 'pink', 'white']);
   });
 
   it('has no preparation segment when it is 0', () => {
@@ -85,21 +93,26 @@ describe('normalizeSeries', () => {
     expect(result.id).toBeTruthy();
   });
 
-  it('keeps a known colour and falls back to white otherwise', () => {
-    const pink = { ...sample(), color: 'pink' };
-    expect(normalizeSeries(cloneSeries(pink)).color).toBe('pink');
+  it('keeps a known step colour and falls back to white otherwise', () => {
+    const series = sample();
+    series.items[0].color = 'pink';
+    series.items[1].steps[1].color = 'teal';
+    const result = normalizeSeries(cloneSeries(series));
+    expect(result.items[0].color).toBe('pink');
+    expect(result.items[1].steps[1].color).toBe('teal');
     for (const color of [undefined, 'blue', 42, null]) {
-      expect(normalizeSeries({ ...sample(), color }).color).toBe('white');
+      expect(normalizeSeries({ items: [{ type: 'step', name: 'x', seconds: 5, color }] }).items[0].color).toBe('white');
     }
   });
 });
 
-describe('series colours', () => {
+describe('step colours', () => {
   it('offers six colours, white by default', () => {
-    expect(SERIES_COLORS.map((c) => c.id)).toEqual(['white', 'green', 'lime', 'teal', 'pink', 'lilac']);
+    expect(STEP_COLORS.map((c) => c.id)).toEqual(['white', 'green', 'lime', 'teal', 'pink', 'lilac']);
     expect(DEFAULT_COLOR).toBe('white');
-    expect(createSeries().color).toBe('white');
-    expect(createSeries({ color: 'teal' }).color).toBe('teal');
+    expect(createStep('Travail', 30).color).toBe('white');
+    expect(createStep('Travail', 30, 'lime').color).toBe('lime');
+    expect(createBlock().steps.map((s) => s.color)).toEqual(['white', 'white']);
   });
 });
 
@@ -110,7 +123,8 @@ describe('cloneSeries', () => {
     expect(copy.id).not.toBe(series.id);
     expect(copy.items[1].steps[0].id).not.toBe(series.items[1].steps[0].id);
     expect(copy.items[1].steps[0].name).toBe('Travail');
-    expect(cloneSeries({ ...series, color: 'lime' }, { freshIds: true }).color).toBe('lime');
+    series.items[1].steps[0].color = 'lime';
+    expect(cloneSeries(series, { freshIds: true }).items[1].steps[0].color).toBe('lime');
   });
 });
 

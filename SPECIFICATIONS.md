@@ -45,8 +45,7 @@ saisir des séries et pour le développement).
 
 - **Minuteur simple** en haut : sélecteur minutes / secondes et bouton « Démarrer ». La dernière durée
   utilisée est pré-remplie.
-- **Liste des séries enregistrées**, avec pour chacune une pastille de sa couleur, son nom, sa durée
-  totale et le nombre d'étapes.
+- **Liste des séries enregistrées**, avec pour chacune son nom, sa durée totale et le nombre d'étapes.
   Un appui sur une série la lance directement, et un bouton secondaire ouvre l'éditeur.
 - Bouton **« Nouvelle série »**, qui ouvre l'éditeur sur une série vide.
 - Accès aux **Réglages**.
@@ -58,12 +57,13 @@ Une série contient :
 - un **nom** ;
 - une **préparation** : compte à rebours avant la première étape, pour se mettre en place
   (0 à 60 s, valeur par défaut reprise des Réglages) ;
-- une **couleur** (facultative) : celle des chiffres pendant les étapes, au choix parmi blanc, vert,
-  citron vert, turquoise, rose et lilas. Blanc par défaut. Chaque couleur reste nettement distincte du
-  bleu de la préparation, du rouge des 3 dernières secondes et du jaune de l'attente ;
 - une liste ordonnée d'**éléments**, chacun étant :
   - une **étape** : un nom (facultatif, ex. « Gainage », « Repos ») et soit une durée (1 s à 99 min 59 s),
-    soit « en attente » (sans durée : la série attend un appui pour continuer) ;
+    soit « en attente » (sans durée : la série attend un appui pour continuer), et une **couleur**
+    (facultative) pour ses chiffres, au choix parmi blanc, vert, citron vert, turquoise, rose et
+    lilas. Blanc par défaut. Chaque couleur reste nettement distincte du bleu de la préparation, du
+    rouge des 3 dernières secondes et du jaune de l'attente. Une étape en attente n'affiche pas de
+    chiffres : sa couleur n'est pas proposée ;
   - un **bloc** : une liste d'étapes répétée N fois (2 à 99). Un bloc ne contient pas d'autre bloc.
 
 Exemple : préparation 10 s, « Échauffement » 5 min, bloc × 8 [« Travail » 30 s, « Repos » 10 s],
@@ -95,7 +95,7 @@ L'écran d'exécution est le même pour le minuteur simple (une seule étape) et
 - En plus petit : l'étape suivante, la répétition en cours d'un bloc (« 3 / 8 ») et la progression
   dans la série.
 - Thème sombre à fort contraste. La couleur du fond ou des chiffres distingue les états : préparation,
-  étape en cours (couleur de la série, blanc pour le minuteur simple), 3 dernières secondes, en attente,
+  étape en cours (couleur de l'étape, blanc pour le minuteur simple), 3 dernières secondes, en attente,
   pause.
 - Portrait et paysage, avec une mise en page adaptée à chacun. En paysage, les chiffres occupent
   presque toute la largeur.
@@ -140,7 +140,7 @@ l'utilisateur.
 - **Exporter** les séries dans un fichier JSON (`chrono-series-AAAAMMJJ.json`).
 - **Importer** un fichier : les séries importées sont **ajoutées** (renommées « (2) » en cas de nom en
   double), jamais substituées aux séries existantes. Un fichier invalide est refusé avec un message
-  clair, sans rien modifier. Une série sans couleur (ancien export) est importée en blanc.
+  clair, sans rien modifier. Une étape sans couleur (ancien export) est importée en blanc.
 - Version en service (« version 1.0.0 (a1b2c3d) »).
 
 ## 5. Données

@@ -1,7 +1,7 @@
 <script>
   import { app } from '../lib/app.svelte.js';
   import { formatDuration } from '../lib/duration.js';
-  import { createBlock, createStep, MAX_PREP_SECONDS, MAX_REPEAT, MIN_REPEAT, SERIES_COLORS, stepCount, totalSeconds } from '../lib/series.js';
+  import { createBlock, createStep, MAX_PREP_SECONDS, MAX_REPEAT, MIN_REPEAT, stepCount, totalSeconds } from '../lib/series.js';
   import { isModified, isUnsaved, move, needsLeaveConfirmation, runError, validationError } from '../lib/editor.js';
   import StepRow from '../components/StepRow.svelte';
 
@@ -81,17 +81,6 @@
     <span>Préparation avant la première étape (secondes)</span>
     <input type="number" inputmode="numeric" min="0" max={MAX_PREP_SECONDS} value={series.prepSeconds} onchange={setPrep} />
   </label>
-
-  <fieldset class="field colors">
-    <legend>Couleur</legend>
-    <div class="swatches">
-      {#each SERIES_COLORS as color (color.id)}
-        <label class="swatch" style:--swatch="var(--series-{color.id})" title={color.label}>
-          <input type="radio" name="series-color" value={color.id} aria-label={color.label} bind:group={series.color} />
-        </label>
-      {/each}
-    </div>
-  </fieldset>
 
   <h2>Étapes</h2>
   {#if series.items.length === 0}
@@ -173,22 +162,6 @@
 <style>
   .editor { padding-bottom: calc(10rem + var(--safe-bottom)); }
   .prep input { max-width: 8rem; }
-  .colors { border: 0; margin: 0 0 1rem; padding: 0; min-width: 0; }
-  .colors legend { padding: 0; color: var(--muted); font-size: 0.9rem; margin-bottom: 0.3rem; }
-  .swatches { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-  .swatch {
-    position: relative;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: var(--swatch);
-    border: 3px solid var(--bg);
-    box-shadow: 0 0 0 2px var(--border);
-    cursor: pointer;
-  }
-  .swatch:has(input:checked) { box-shadow: 0 0 0 3px var(--text); }
-  .swatch:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
-  .swatch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
   .items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
   .nested { margin: 0.75rem 0; }
   .block { border: 2px solid var(--accent); border-radius: var(--radius); padding: 0.75rem; }

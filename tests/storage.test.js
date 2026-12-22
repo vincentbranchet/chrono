@@ -36,6 +36,11 @@ function memoryBackend() {
   };
 }
 
+/** A series as written before steps had a colour. */
+function withoutColors(series) {
+  return JSON.parse(JSON.stringify(series, (key, value) => (key === 'color' ? undefined : value)));
+}
+
 const abs = () => createSeries({ name: 'Abdos', prepSeconds: 5, items: [createBlock(4, [createStep('Gainage', 45), createStep('Repos', 15)])] });
 
 describe('storage', () => {
@@ -66,14 +71,14 @@ describe('storage', () => {
     });
   });
 
-  it('saves the colour, and loads older series without one in white', () => {
+  it('saves step colours, and loads older steps without one in white', () => {
     const storage = createStorage(memoryBackend());
-    const series = { ...abs(), color: 'green' };
+    const series = abs();
+    series.items[0].steps[0].color = 'green';
     storage.saveSeries(series);
-    expect(storage.load().series[0].color).toBe('green');
+    expect(storage.load().series[0].items[0].steps.map((s) => s.color)).toEqual(['green', 'white']);
 
-    const { color, ...older } = abs();
-    expect(migrate({ version: 1, series: [older] }).series[0].color).toBe('white');
+    expect(migrate({ version: 1, series: [withoutColors(abs())] }).series[0].items[0].steps[0].color).toBe('white');
   });
 
   it('refuses data from a newer version', () => {
@@ -96,11 +101,12 @@ describe('export / import', () => {
     expect(imported[0].items[0].steps.map((s) => s.name)).toEqual(['Gainage', 'Repos']);
   });
 
-  it('keeps colours through export and import, white for files without one', () => {
-    const [imported] = prepareImport(exportText([{ ...abs(), color: 'lilac' }]), []);
-    expect(imported.color).toBe('lilac');
-    const { color, ...older } = abs();
-    expect(prepareImport(exportText([older]), [])[0].color).toBe('white');
+  it('keeps step colours through export and import, white for files without them', () => {
+    const series = abs();
+    series.items[0].steps[1].color = 'lilac';
+    const [imported] = prepareImport(exportText([series]), []);
+    expect(imported.items[0].steps[1].color).toBe('lilac');
+    expect(prepareImport(exportText([withoutColors(abs())]), [])[0].items[0].steps[0].color).toBe('white');
   });
 
   it('makes names unique within the imported file too', () => {
