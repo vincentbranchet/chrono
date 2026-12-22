@@ -1,6 +1,6 @@
 // Series data model.
 //
-// A series:   { id, name, prepSeconds, items: Item[] }
+// A series:   { id, name, prepSeconds, color, items: Item[] }   color: an id of SERIES_COLORS
 // An item is either
 //   a step:   { id, type: 'step', name, seconds }    seconds === null means "wait for a tap"
 //   a block:  { id, type: 'block', repeat, steps: Step[] }   (blocks do not nest)
@@ -11,6 +11,18 @@ export const MAX_PREP_SECONDS = 60;
 export const MIN_REPEAT = 2;
 export const MAX_REPEAT = 99;
 export const MAX_NAME_LENGTH = 60;
+
+// Colour of the digits during the series' steps. The values live in app.css (--series-<id>);
+// each one stays clearly distinct from the preparation blue and the last-seconds red.
+export const SERIES_COLORS = Object.freeze([
+  { id: 'white', label: 'Blanc' },
+  { id: 'green', label: 'Vert' },
+  { id: 'lime', label: 'Citron vert' },
+  { id: 'teal', label: 'Turquoise' },
+  { id: 'pink', label: 'Rose' },
+  { id: 'lilac', label: 'Lilas' },
+]);
+export const DEFAULT_COLOR = 'white';
 
 export function newId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -25,8 +37,8 @@ export function createBlock(repeat = 4, steps = [createStep('Travail', 30), crea
   return { id: newId(), type: 'block', repeat, steps };
 }
 
-export function createSeries({ name = '', prepSeconds = 10, items = [] } = {}) {
-  return { id: newId(), name, prepSeconds, items };
+export function createSeries({ name = '', prepSeconds = 10, color = DEFAULT_COLOR, items = [] } = {}) {
+  return { id: newId(), name, prepSeconds, color, items };
 }
 
 /** Deep copy. With freshIds, every id is regenerated (used to duplicate a series). */
@@ -124,8 +136,14 @@ export function normalizeSeries(raw) {
     id: cleanId(raw.id),
     name: cleanName(raw.name),
     prepSeconds: clampInt(raw.prepSeconds ?? 0, 0, MAX_PREP_SECONDS, 'préparation'),
+    color: cleanColor(raw.color),
     items,
   };
+}
+
+/** Missing or unknown colours (older data, hand-edited files) fall back to the default. */
+function cleanColor(color) {
+  return SERIES_COLORS.some((c) => c.id === color) ? color : DEFAULT_COLOR;
 }
 
 function normalizeStep(step) {

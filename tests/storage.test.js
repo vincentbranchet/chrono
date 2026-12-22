@@ -66,6 +66,16 @@ describe('storage', () => {
     });
   });
 
+  it('saves the colour, and loads older series without one in white', () => {
+    const storage = createStorage(memoryBackend());
+    const series = { ...abs(), color: 'green' };
+    storage.saveSeries(series);
+    expect(storage.load().series[0].color).toBe('green');
+
+    const { color, ...older } = abs();
+    expect(migrate({ version: 1, series: [older] }).series[0].color).toBe('white');
+  });
+
   it('refuses data from a newer version', () => {
     expect(() => migrate({ version: 99, series: [] })).toThrow(/récente/);
   });
@@ -84,6 +94,13 @@ describe('export / import', () => {
     expect(imported.map((s) => s.name)).toEqual(['Abdos (2)', 'Jambes']);
     expect(imported[0].id).not.toBe(series.id);
     expect(imported[0].items[0].steps.map((s) => s.name)).toEqual(['Gainage', 'Repos']);
+  });
+
+  it('keeps colours through export and import, white for files without one', () => {
+    const [imported] = prepareImport(exportText([{ ...abs(), color: 'lilac' }]), []);
+    expect(imported.color).toBe('lilac');
+    const { color, ...older } = abs();
+    expect(prepareImport(exportText([older]), [])[0].color).toBe('white');
   });
 
   it('makes names unique within the imported file too', () => {

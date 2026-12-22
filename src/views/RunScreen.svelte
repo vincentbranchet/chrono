@@ -138,7 +138,10 @@
     </div>
   </main>
 {:else}
-  <main class={['run', view.status, { prep: view.kind === 'prep', last: view.last }]}>
+  <main
+    class={['run', view.status, { prep: view.kind === 'prep', last: view.last }]}
+    style:--series-color="var(--series-{session.series.color})"
+  >
     <div class="progress" style:transform="scaleX({view.progress})"></div>
 
     <header class="info">
@@ -184,7 +187,7 @@
 
 <style>
   .run {
-    --state: var(--text);
+    --state: var(--series-color, var(--text));
     position: fixed;
     inset: 0;
     display: grid;

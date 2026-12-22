@@ -4,8 +4,10 @@ import {
   createBlock,
   createSeries,
   createStep,
+  DEFAULT_COLOR,
   expandSeries,
   normalizeSeries,
+  SERIES_COLORS,
   stepCount,
   totalSeconds,
 } from '../src/lib/series.js';
@@ -82,6 +84,23 @@ describe('normalizeSeries', () => {
     expect(result.items[0].name).toBe('');
     expect(result.id).toBeTruthy();
   });
+
+  it('keeps a known colour and falls back to white otherwise', () => {
+    const pink = { ...sample(), color: 'pink' };
+    expect(normalizeSeries(cloneSeries(pink)).color).toBe('pink');
+    for (const color of [undefined, 'blue', 42, null]) {
+      expect(normalizeSeries({ ...sample(), color }).color).toBe('white');
+    }
+  });
+});
+
+describe('series colours', () => {
+  it('offers six colours, white by default', () => {
+    expect(SERIES_COLORS.map((c) => c.id)).toEqual(['white', 'green', 'lime', 'teal', 'pink', 'lilac']);
+    expect(DEFAULT_COLOR).toBe('white');
+    expect(createSeries().color).toBe('white');
+    expect(createSeries({ color: 'teal' }).color).toBe('teal');
+  });
 });
 
 describe('cloneSeries', () => {
@@ -91,6 +110,7 @@ describe('cloneSeries', () => {
     expect(copy.id).not.toBe(series.id);
     expect(copy.items[1].steps[0].id).not.toBe(series.items[1].steps[0].id);
     expect(copy.items[1].steps[0].name).toBe('Travail');
+    expect(cloneSeries({ ...series, color: 'lime' }, { freshIds: true }).color).toBe('lime');
   });
 });
 

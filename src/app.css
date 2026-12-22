@@ -11,6 +11,13 @@
   --prep: #5cb3ff;
   --last: #ff4d2e;
   --wait: #ffd23f;
+  /* Series colours (SERIES_COLORS in series.js): distinct from --prep, --last and --wait. */
+  --series-white: #f4f4f5;
+  --series-green: #3ddc84;
+  --series-lime: #c8f560;
+  --series-teal: #2ee6c8;
+  --series-pink: #ff6fd8;
+  --series-lilac: #e3b8ff;
   --radius: 14px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
